@@ -288,9 +288,15 @@ r_time()
 #include "memlayout.h"
 static inline uint64 readtime()
 {
+#ifdef QEMU
+	// Under OpenSBI the CLINT is PMP-protected and cannot be
+	// accessed from S-mode; use the rdtime instruction instead.
+	return r_time();
+#else
 	uint64 x;
 	x = *(uint64 *)CLINT_MTIME;
 	return x;
+#endif
 }
 
 // enable device interrupts
