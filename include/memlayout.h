@@ -96,10 +96,17 @@
 
 // the kernel expects there to be RAM
 // for use by the kernel and user pages
-// from physical address 0x80020000 to PHYSTOP.
+// from physical address KERNBASE to PHYSTOP.
+#ifdef QEMU
+// qemu + OpenSBI(-bios default): OpenSBI occupies 0x80000000,
+// so the kernel is linked at 0x80200000, with 128M RAM.
+#define KERNBASE 		0x80200000UL
+#define PHYSTOP                 0x88000000UL
+#else
+// k210 + psicasbi: kernel at 0x80020000, 6M SRAM.
 #define KERNBASE 		0x80020000UL
-
 #define PHYSTOP                 0x80600000UL
+#endif
 
 // map the trampoline page to the highest address,
 // in both user and kernel space.

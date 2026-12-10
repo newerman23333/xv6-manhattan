@@ -29,17 +29,14 @@ void timerinit() {
 
 void
 set_next_timeout() {
-	// There is a very strange bug,
-	// if comment the `printf` line below
-	// the timer will not work.
-
-	// this bug seems to disappear automatically
-	// printf("");
-	// sbi_set_timer(r_time() + INTERVAL);
-	struct sbiret result = sbi_xv6_get_timer();
-	__debug_assert("set_next_timeout", SBI_SUCCESS == result.error, "SBI call failed");
-	result = sbi_set_timer(result.value + INTERVAL);
-	__debug_assert("set_next_timeout", SBI_SUCCESS == result.error, "SBI call failed");
+	// NOTE: do not use sbi_xv6_get_timer() here.  It is a psicasbi
+	// extension: under OpenSBI the call fails, and feeding its garbage
+	// return value into sbi_set_timer() programs the timer in the past,
+	// causing an endless storm of timer interrupts that freezes the
+	// kernel right after the interrupts are enabled.  Read the time
+	// directly and arm the timer relative to it instead.
+	uint64 now = readtime();
+	sbi_set_timer(now + INTERVAL);
 }
 
 void timer_tick() {

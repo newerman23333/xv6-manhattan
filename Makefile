@@ -38,7 +38,11 @@ endif
 
 LDFLAGS = -z max-page-size=4096
 
-linker = ./linker/linker64.ld
+ifeq ($(platform), qemu)
+	linker = ./linker/qemu.ld
+else
+	linker = ./linker/linker64.ld
+endif
 
 # SBI
 ifeq ($(platform), k210)
@@ -50,12 +54,12 @@ endif
 # QEMU 
 CPUS := 2
 
-QEMUOPTS = -machine virt -kernel $T/kernel -m 6M -nographic
+QEMUOPTS = -machine virt -kernel $T/kernel -m 128M -nographic
 
 # use multi-core 
 QEMUOPTS += -smp $(CPUS)
 
-QEMUOPTS += -bios $(SBI)
+QEMUOPTS += -bios default
 
 # import virtual disk image
 QEMUOPTS += -drive file=fs.img,if=none,format=raw,id=x0 

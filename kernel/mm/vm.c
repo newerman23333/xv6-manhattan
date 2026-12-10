@@ -17,7 +17,11 @@
 #include "utils/string.h"
 #include "utils/debug.h"
 
-#define MAX_PAGES_NUM 0x600
+// One ref-count byte per physical page from RUSTSBI_BASE to PHYSTOP.
+// Was 0x600 (the exact page count of the k210's 6M SRAM); derive it so
+// the table keeps covering all of RAM when PHYSTOP grows (e.g. 128M
+// under QEMU), which still yields 0x600 on k210.
+#define MAX_PAGES_NUM ((PHYSTOP - RUSTSBI_BASE) / PGSIZE)
 
 #define PTE_COW PTE_RSW1  // Use it to mark a COW page
 
