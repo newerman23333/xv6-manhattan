@@ -412,10 +412,12 @@ void exit(int xstate) {
 
 	__debug_info("exit", "pid %d %s\n", p->pid, p->name);
 
-	// close all open files 
+	// close all open files
 	dropfdtable(&p->fds);
-	iput(p->cwd);
-	iput(p->elf);
+	if (p->cwd != NULL)
+		iput(p->cwd);
+	if (p->elf != NULL)
+		iput(p->elf);
 
 	// DO NOT REMOVE ITSELF FROM PARENT'S CHILD LIST!
 	// IN CASE THAT PARENT WAS KILLED BEFORE ABLE TO WAIT 
