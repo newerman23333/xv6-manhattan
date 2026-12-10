@@ -289,11 +289,20 @@ consoleinit(void)
 	initlock(&cons.lock, "cons");
 
 	cons.e = cons.w = cons.r = 0;
-	
+
 	// connect read and write system calls
 	// to consoleread and consolewrite.
 	// devsw[CONSOLE].read = consoleread;
 	// devsw[CONSOLE].write = consolewrite;
+
+#ifdef QEMU
+	// Enable receive interrupts on the qemu 16550 (IER bit 0).
+	// Without this the UART IRQ never fires, so consoleintr()
+	// is never called and keyboard input is dead.
+	// Note: consoleinit() runs before paging is on, so use the
+	// physical UART address here, not UART_V.
+	*(volatile uint8 *)(UART + 1) = 0x01;
+#endif
 }
 
 #include "fs/fs.h"
