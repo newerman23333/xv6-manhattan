@@ -156,7 +156,7 @@ replace(char *buf)
 }
 
 // Execute cmd.  Never returns.
-void
+void __attribute__((noreturn))
 runcmd(struct cmd *cmd)
 {
   int p[2];
