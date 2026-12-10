@@ -421,6 +421,9 @@ static struct inode *lookup_path(struct inode *ip, char *path, int parent, char 
 	}
 
 	while ((path = skipelem(path, name, MAXNAME)) != 0) {
+		if (name[0] == '.' && name[1] == '\0')
+			continue;   // "." refers to the directory itself; FAT32
+			            // root dirs have no "." entry to look up
 		__debug_info("lookup_path", "lookup: %s\n", name);
 		ilock(ip);
 		if (!S_ISDIR(ip->mode)) {
