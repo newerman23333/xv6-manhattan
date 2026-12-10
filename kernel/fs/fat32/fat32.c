@@ -466,6 +466,20 @@ int fat_read_dir(struct inode *ip, struct dirent *dent, uint off)
  * @param   filename    target filename
  * @param   poff        offset of proper empty entry slots from the beginning of the dir
  */
+// FAT names are case-insensitive: 8.3 entries are stored uppercase
+// (with optional NT lowercase flags) while LFN entries keep their case,
+// so "init" must match both "init" and "INIT".
+static int fat_name_match(const char *want, const char *have)
+{
+	for (;; want++, have++) {
+		char a = *want, b = *have;
+		if (a >= 'A' && a <= 'Z') a += 'a' - 'A';
+		if (b >= 'A' && b <= 'Z') b += 'a' - 'A';
+		if (a != b || a == '\0')
+			return a == b;
+	}
+}
+
 struct fat32_entry *fat_lookup_dir_ent(struct inode *dir, char *filename, uint *poff)
 {
 	if (!(i2fat(dir)->attribute & ATTR_DIRECTORY))
@@ -491,7 +505,7 @@ struct fat32_entry *fat_lookup_dir_ent(struct inode *dir, char *filename, uint *
 				*poff = off;
 				poff = NULL;
 			}
-		} else if (strncmp(filename, namebuf, FAT32_MAX_FILENAME) == 0) {
+		} else if (fat_name_match(filename, namebuf)) {
 			if (poff) {
 				*poff = off;
 			}
